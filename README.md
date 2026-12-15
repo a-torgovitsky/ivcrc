@@ -21,7 +21,7 @@ In Stata, type "ssc install ivcrc".  Or copy `ivcrc.ado`, `_ivcrc_estimator.ado`
 
 Please post problems or suggestions to the issue queue.
 
-If you are having issues with slow computation on large data sets, [check out this pull request](https://github.com/a-torgovitsky/ivcrc/pull/3#issue-3768861132).
+If estimation is slow on a large data set, try the `fastqr` option (requires `ssc install qrprocess`); see `help ivcrc`.
 
 ## References
 
