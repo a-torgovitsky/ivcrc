@@ -21,7 +21,15 @@ local lhs `s(lhs)'
 local endog `s(endog)'
 local exog `s(exog)'
 local inst `s(inst)'
-local 0 `s(zero)'			
+local 0 `s(zero)'
+if trim("`exog'")!="" {
+	fvexpand `exog'
+	local exog `r(varlist)'
+}
+if trim("`inst'")!="" {
+	fvexpand `inst'
+	local inst `r(varlist)'
+}
 local vnames = "`endog' `dendog' `exog' _cons"		
 local kendog : word count `endog'
 tempvar rankstat 
@@ -194,9 +202,13 @@ program rank_estimate
 	GENERATE(string)  			///
 	BOOTSTRAP(string)   * ] 
 
+* _qreg does not accept factor variables: use temporary variables instead
+fvrevar `instvar' `exogvar'
+local qregx `r(varlist)'
+
 forval s = 1(1)`= `ranks' - 1' {
 	local ss = `s'/`ranks'
-	_qreg `endogvar' `instvar' `exogvar' if `tousevar', quantile(`ss') 
+	_qreg `endogvar' `qregx' if `tousevar', quantile(`ss') 
 	tempvar q_`s' ind_`s'
 	predict `q_`s'' if `tousevar'
 	gen `ind_`s'' = `q_`s''<=`endogvar' if `tousevar'
