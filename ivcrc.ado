@@ -16,6 +16,19 @@ program ivcrc, eclass
 	VARCOEF(string)  ///
 	fastqr *]
 			
+if "`fastqr'" != "" {
+	capture which qrprocess
+	if _rc {
+		display as err "option {bf:fastqr} requires {bf:qrprocess}; type {bf:ssc install qrprocess}"
+		exit 199
+	}
+	if `ranks' < 20 {
+		display as err "option {bf:fastqr} requires {bf:ranks()} of at least 20"
+		exit 198
+	}
+	display in gr "(fastqr: conditional ranks from the qrprocess one-step estimator; may differ from qreg in small samples)"
+}
+
 if (regexm("`0'","boot")==0 & regexm("`0'","bootstrap")==0) {
 	
 	capture ereturn clear

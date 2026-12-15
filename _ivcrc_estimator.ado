@@ -209,32 +209,26 @@ fvrevar `instvar' `exogvar'
 local qregx `r(varlist)'
 
 if "`fastqr'" == "fastqr" {
-	di as error "Warning: qrprocess 1-step method may differ from qreg in small samples"
-	
 	* Define quantiles based on number of ranks 
 	loc startqt = 1 / `ranks'
 	loc endqt = (`ranks' - 1) /  `ranks'
 	loc increment = 1 / `ranks'
 	
-	* Run one qrprocess call
-	qui qrprocess `endogvar' `instvar' `exogvar' if `tousevar', quantile(`startqt'(`increment')`endqt') vce(novar) method(1step)
-	predict ___q_  if `tousevar', rearranged(`startqt'(`increment')`endqt')
-	* Do not think there is a way to write predict with multiple variables to
-	* temporary variables so will use ___q_ as the stub and clean up after.
-	
-	* Calculate ranks 
-	capture {
-	loc ind_list 
-	forvalues s = 1(1)`= `ranks' - 1'{
-		tempvar ind_`s'
-		gen `ind_`s'' = ___q_`s' <= `endogvar'  if `tousevar'
-		local ind_list `ind_list' `ind_`s''
+	* Run one qrprocess call; predict creates `qstub'1, `qstub'2, ...
+	tempvar qstub
+	qui qrprocess `endogvar' `qregx' if `tousevar', quantile(`startqt'(`increment')`endqt') vce(novar) method(1step)
+	capture noisily {
+		predict `qstub' if `tousevar', rearranged(`startqt'(`increment')`endqt')
+		forvalues s = 1(1)`= `ranks' - 1' {
+			tempvar ind_`s'
+			gen `ind_`s'' = `qstub'`s' <= `endogvar' if `tousevar'
+			local ind_list `ind_list' `ind_`s''
+		}
+		egen `rankvar' = rowmean(`ind_list') if `tousevar'
 	}
-	drop ___q_* // clean up non temporary files
-	
-	egen `rankvar' = rowmean(`ind_list') if `tousevar'
-	}
-	if _rc != 0 drop ___q_* // clean up non temporary variables if code fails
+	local rc = _rc
+	capture drop `qstub'*
+	if `rc' exit `rc'
 }
 else{
 	forval s = 1(1)`= `ranks' - 1' {

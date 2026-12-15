@@ -70,6 +70,8 @@ Sub-option: together with {cmd:varcoef}, specify the bandwidth for a varying coe
 {synopt :{opt r:anks(integer)}}Use (1/{it:integer},...,1 - 1/{it:integer}) evenly spaced quantiles for 
 computing the conditional rank statistic; default is 50. {p_end}
 
+{synopt :{opt fastqr}}Estimate the conditional rank statistic with one call to {cmd:qrprocess} (Chernozhukov, Fern{c a'}ndez-Val, and Melly), using its one-step algorithm, instead of one {cmd:qreg} per quantile. Much faster in large samples; ranks, and so the estimates, can differ from the default in small samples. Requires {cmd:qrprocess} ({cmd:ssc install qrprocess}) and {bf:ranks()} of at least 20; {cmd:qrprocess} recommends at least 100.{p_end}
+
 {synopt :{opt ave:rage(lb(g)ub)}}Options for numerical integration, with generalized numlist syntax {it:lb}({it:g}){it:ub}. 
 Specify {cmd:average}({it:lb}(0){it:ub}) to use the sample average method; default setting is {cmd:average}(0(0)1). 
 Specify non-zero values of {it:g} to use the grid method, e.g. {cmd:average}(.01(.01).99) to numerically integrate 
