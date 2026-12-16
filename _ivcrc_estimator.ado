@@ -209,6 +209,10 @@ fvrevar `instvar' `exogvar'
 local qregx `r(varlist)'
 
 if "`fastqr'" == "fastqr" {
+	* One-step is approximate. qrprocess's "exact" methods with preprocessing
+	* (proqreg, pqreg, pfn) did not reach the minimum on nlsw88 hours (many
+	* ties), and profn was slower than the qreg loop, so only 1step is offered.
+	* See test/fastqr_benchmark.do and test/qrprocess_objective.do.
 	* Define quantiles based on number of ranks 
 	loc startqt = 1 / `ranks'
 	loc endqt = (`ranks' - 1) /  `ranks'

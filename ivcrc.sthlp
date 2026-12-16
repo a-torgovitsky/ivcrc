@@ -70,7 +70,7 @@ Sub-option: together with {cmd:varcoef}, specify the bandwidth for a varying coe
 {synopt :{opt r:anks(integer)}}Use (1/{it:integer},...,1 - 1/{it:integer}) evenly spaced quantiles for 
 computing the conditional rank statistic; default is 50. {p_end}
 
-{synopt :{opt fastqr}}Estimate the conditional rank statistic with one call to {cmd:qrprocess} (Chernozhukov, Fern{c a'}ndez-Val, and Melly), using its one-step algorithm, instead of one {cmd:qreg} per quantile. Much faster in large samples; ranks, and so the estimates, can differ from the default in small samples. Requires {cmd:qrprocess} ({cmd:ssc install qrprocess}) and {bf:ranks()} of at least 20; {cmd:qrprocess} recommends at least 100.{p_end}
+{synopt :{opt fastqr}}Estimate the conditional rank statistic with the one-step algorithm of {cmd:qrprocess} instead of one {cmd:qreg} per quantile. Faster, but approximate; see {help ivcrc##fastqr:Remarks on fastqr}. Requires {cmd:qrprocess} and {cmd:moremata} ({cmd:ssc install qrprocess}, {cmd:ssc install moremata}) and {bf:ranks()} of at least 20.{p_end}
 
 {synopt :{opt ave:rage(lb(g)ub)}}Options for numerical integration, with generalized numlist syntax {it:lb}({it:g}){it:ub}. 
 Specify {cmd:average}({it:lb}(0){it:ub}) to use the sample average method; default setting is {cmd:average}(0(0)1). 
@@ -89,6 +89,24 @@ Sub-option: together with {cmd:varcoef}, specify the support for kernel weights 
 
 {synoptline}
 
+
+
+{marker fastqr}{...}
+{title:Remarks on fastqr}
+
+{pstd}
+By default, {cmd:ivcrc} estimates the conditional rank statistic with one {cmd:qreg} per quantile, each solved exactly.
+With {cmd:fastqr}, {cmd:qrprocess} solves the quantile regression exactly only at the quantile closest to the median,
+and approximates each of the others with a single update from its neighbor (Chernozhukov, Fern{c a'}ndez-Val, and Melly 2022).
+The approximation improves as the grid of quantiles gets finer; {cmd:qrprocess} warns when {bf:ranks()} is below 100.{p_end}
+
+{pstd}
+In simulations with a continuous endogenous variable, the ranks from {cmd:fastqr} had correlation above 0.999 with the default ranks,
+and with 50,000 observations and {bf:ranks(100)} the rank step took about 4 seconds instead of 30.
+When the endogenous variable has many ties, the ranks can differ more and the estimates can change substantially.
+For example, in the {cmd:nlsw88} data (2,227 observations, 49% working exactly 40 hours),
+{cmd:ivcrc wage (hours = ttl_exp) tenure, bandwidth(.3)} gives a coefficient on {cmd:hours} of 0.067 by default and 0.204 with {cmd:fastqr}.
+Before relying on {cmd:fastqr}, compare it with the default on a subsample.{p_end}
 
 
 {marker examples}{...}
@@ -120,13 +138,16 @@ Using NLSYM data, available as part of Cameron and Trivedi (2010) {p_end}
 {title:References}
 
 {p 4 8}
-Benson, David, Matthew A. Masten, and Alexander Torgovitsk (2022). "ivcrc: An Instrumental-Variables Estimator for the Correlated Random-Coefficients Model." {it: Stata Journal} 22 (3), pp. 469-495. {p_end}
+Benson, David, Matthew A. Masten, and Alexander Torgovitsky (2022). "ivcrc: An Instrumental-Variables Estimator for the Correlated Random-Coefficients Model." {it: Stata Journal} 22 (3), pp. 469-495. {p_end}
 
 {p 4 8}
-Benson, David, Matthew A. Masten, and Alexander Torgovitsk (2020). “ivcrc: An Instrumental Variables Estimator for the Correlated Random Coefficients Model,” Finance and Economics Discussion Series 2020-046r1. Washington: Board of Governors of the Federal Reserve System, https://doi.org/10.17016/FEDS.2020.046r1. {p_end}
+Benson, David, Matthew A. Masten, and Alexander Torgovitsky (2020). “ivcrc: An Instrumental Variables Estimator for the Correlated Random Coefficients Model,” Finance and Economics Discussion Series 2020-046r1. Washington: Board of Governors of the Federal Reserve System, https://doi.org/10.17016/FEDS.2020.046r1. {p_end}
 
 {p 4 8}
 Cameron, A. Colin, and Pravin K. Trivedi (2010). "Microeconometrics Using Stata Revised Edition" {it:Stata Press, College Station, Texas}  {p_end}
+
+{p 4 8}
+Chernozhukov, Victor, Iv{c a'}n Fern{c a'}ndez-Val, and Blaise Melly (2022). "Fast Algorithms for the Quantile Regression Process" {it:Empirical Economics} 62 (1), pp. 7-33.{p_end}
 
 {p 4 8}
 Masten, Matthew A., and Alexander Torgovitsky (2016). "Identification of Instrumental Variable Correlated Random Coefficients Models" {it:The Review of Economics and Statistics} 98 (5), pp. 1001-1005.{p_end}

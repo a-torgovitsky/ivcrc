@@ -26,7 +26,7 @@ if "`fastqr'" != "" {
 		display as err "option {bf:fastqr} requires {bf:ranks()} of at least 20"
 		exit 198
 	}
-	display in gr "(fastqr: conditional ranks from the qrprocess one-step estimator; may differ from qreg in small samples)"
+	display in gr "(fastqr: approximate conditional ranks from the qrprocess one-step method; see {help ivcrc##fastqr:help ivcrc})"
 }
 
 if (regexm("`0'","boot")==0 & regexm("`0'","bootstrap")==0) {
